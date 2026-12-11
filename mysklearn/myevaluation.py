@@ -177,3 +177,21 @@ def classification_report(y_true, y_pred, labels=None, output_dict=False):
             table.append([label] + [metrics[key] for key in
                                    ("precision", "recall", "f1-score", "support")])
     return tabulate(table, headers=["class", "precision", "recall", "f1-score", "support"], floatfmt=".4f")
+
+
+def bootstrap_indices(n, random_state=None):
+    """Return n sampled indices with replacement and unsampled OOB indices."""
+    if n < 2:
+        raise ValueError("Bootstrapping needs at least two rows")
+    rng = random.Random(random_state)
+    while True:
+        train = rng.choices(range(n), k=n)
+        oob = sorted(set(range(n)) - set(train))
+        if oob:
+            return train, oob
+
+
+def stratified_holdout(y, random_state=None):
+    """Random stratified one-third holdout, as row indices."""
+    return stratified_kfold_split(y, y, n_splits=3,
+                                  random_state=random_state, shuffle=True)[0]
