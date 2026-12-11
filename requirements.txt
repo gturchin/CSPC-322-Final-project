@@ -1,6 +1,0 @@
-tabulate
-pytest
-
-pandas
-matplotlib
-jupyter
