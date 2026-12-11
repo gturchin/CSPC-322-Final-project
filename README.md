@@ -30,3 +30,10 @@ Results: `results/classifier_results.json` contains per-run accuracy and confusi
 ## Acknowledgments
 Dataset: [Maharshi Pandya, Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset).
 William's CPSC 322 PA4 KNN interface and PA6 evaluation code were reused. OpenAI ChatGPT/Codex assisted with designing and writing classifier implementations, tests, experiments and documentation. Review and understand the code before submitting.
+
+## Required course Docker check
+With Docker Desktop running, verify using the required image:
+```sh
+docker run --rm -v "$PWD:/project" -w /project continuumio/anaconda3:2024.06-1 python -m pytest -q
+```
+The local Python tests passed; the Docker daemon was unavailable during development, so container verification is still needed.

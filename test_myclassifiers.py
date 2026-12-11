@@ -61,3 +61,24 @@ def test_forest_vote():
 def test_bad_parameters():
     with pytest.raises(ValueError):
         MyRandomForestClassifier(N=2,M=3,F=1)
+
+def test_forest_oob_scores_independent():
+    model = MyRandomForestClassifier(9, 4, 2, 99)
+    model.fit(X, y)
+    from mysklearn.myevaluation import accuracy_score
+    for tree, i in zip(model.trees, model.selected_indices):
+        train, oob = model.bootstrap_samples[i]
+        assert set(train).isdisjoint(oob)
+        assert set(train) | set(oob) == set(range(len(X)))
+        assert model.validation_scores[i] == accuracy_score(
+            [y[j] for j in oob], tree.predict([X[j] for j in oob]))
+
+
+def test_tree_multilevel():
+    rows = [[0,0],[0,1],[1,0],[1,1]]
+    labels = ["a","b","b","a"]
+    model = MyDecisionTreeClassifier(F=1, random_state=1)
+    model.fit(rows, labels)
+    assert model.predict(rows) == labels
+    assert len(model.split_history) == 3
+    assert all(len(candidates) == 1 for candidates, _ in model.split_history)
