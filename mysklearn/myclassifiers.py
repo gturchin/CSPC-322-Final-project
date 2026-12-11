@@ -6,7 +6,6 @@ from mysklearn.myevaluation import accuracy_score, bootstrap_indices
 
 
 class MyKNeighborsClassifier:
-    """Lazy learner using Euclidean distance on normalized numeric inputs."""
 
     def __init__(self, n_neighbors=3):
         if n_neighbors < 1:
@@ -32,7 +31,6 @@ class MyKNeighborsClassifier:
 
 
 class MyDecisionTreeClassifier:
-    """Categorical TDIDT using minimum weighted partition entropy."""
 
     def __init__(self, F=None, random_state=None):
         self.F = F
@@ -82,7 +80,6 @@ class MyDecisionTreeClassifier:
 
 
 class MyRandomForestClassifier:
-    """Generate N bootstrap trees and retain the M best OOB scorers."""
 
     def __init__(self, N=20, M=7, F=2, random_state=None):
         if not 1 <= M <= N or F < 1:
