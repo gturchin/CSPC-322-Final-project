@@ -28,7 +28,6 @@ def group_recordings(tracks, required_columns):
             first_row = first_matches.setdefault(key, row_index)
             parents[find_group(row_index, parents)] = find_group(first_row, parents)
 
-    # Resolve groups after every match so links through different keys stay together.
     groups = {}
     for row_index, track in enumerate(tracks):
         group_id = find_group(row_index, parents)
