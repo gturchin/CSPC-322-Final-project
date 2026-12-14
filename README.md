@@ -29,7 +29,6 @@ docker run --rm -v "$PWD:/project" -w /project continuumio/anaconda3:2024.06-1 p
 **Report and proposal**
 - `technical_report.ipynb`: the final report (intro, EDA, classification results, conclusion, acknowledgments)
 - `proposal.ipynb`: our original project proposal
-- `classifier_report.ipynb`: an earlier draft of the classifier results, kept for reference
 
 **Code**
 - `mysklearn/myclassifiers.py`: `MyKNeighborsClassifier`, `MyDecisionTreeClassifier` and `MyRandomForestClassifier`
