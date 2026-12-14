@@ -1,39 +1,60 @@
 # Predicting Song Genres Using Audio Characteristics
 
-William Xue and Grant Turchin — CPSC 322
+William Xue and Grant Turchin, CPSC 322 (Data Science Algorithms)
 
-Custom KNN, categorical decision tree and random forest for multiclass Spotify genre prediction.
+We tried to predict a song's genre from its Spotify audio features, such as danceability, energy, acousticness and instrumentalness. We built three classifiers from scratch in the `mysklearn` package: k-nearest neighbors, a decision tree and a random forest. Then we compared how they did. The random forest came out on top at about 63.5% mean accuracy across five genres. The full write-up is in `technical_report.ipynb`.
 
-## Run
-From the repository root in VS Code:
+## How to run it
+
+From the root of the repo:
+
 ```sh
 python -m pip install -r requirements.txt
-python -m pytest -q
-python run_experiments.py
+python -m pytest -q                # unit tests
+python sample_spotify.py           # rebuilds spotify-500-per-genre.csv from spotify-five-genres.csv
+python train_classifiers.py        # reruns the experiments and writes classifier_results.json
+jupyter notebook technical_report.ipynb
 ```
 
-The experiment uses five provisional genres and nine audio features. Specify the final EDA-informed selection with `--genres` and `--features`. It uses the complete local CSV but filters these genres; it removes duplicate track IDs and conflicting labels before any splitting. Partner preprocessing can also supply a CSV with the same columns; pass its path using `--data`. Do not normalize or discretize the complete dataset before passing it in.
+The notebook reads `classifier_results.json`, so you don't need to rerun the experiments to view the report. Rerunning `train_classifiers.py` takes a few minutes because of the larger random forests.
 
-## Method
-Each of five independent seeded runs stratifies one third into a held-out test set. Identical splits are used by all models. KNN uses min-max normalized numeric features. Both trees use five quantile bins, fitted only on the remainder, with unseen branch values falling back to the node's majority class. The forest builds N trees from bootstrap samples of the remainder and scores each on its out-of-bag rows, using randomly sampled F remaining attributes at every node to minimize weighted entropy. It retains the top M trees and predicts by unweighted majority vote. Ties use first appearance except entropy ties (lower feature index) and validation ties (generation order). This protocol compares settings across repeated held-out runs as required by the rubric, so the highest mean is a comparative estimate, not an independent final confirmation of tuned model accuracy.
+To check things in the course Docker image:
 
-Results: `results/classifier_results.json` contains per-run accuracy and confusion matrices, plus means, sample standard deviations and pooled matrices. Rows are true genres, columns predicted genres in the listed label order. The single tree is evaluated on exactly the same split and discretization as random forest.
-
-## Files
-- `mysklearn/`: algorithms, metrics and utilities.
-- `test_myclassifiers.py`, `test_myevaluation.py`: automated tests.
-- `tdd-red.txt`, `tdd-green.txt`: actual test runs before/after implementation; commit history records the test-first sequence.
-- `input_data/spotify.csv`: original dataset.
-- `run_experiments.py`: run all comparisons.
-- `classifier_report.ipynb`: classifier results section for integration with partner's EDA.
-
-## Acknowledgments
-Dataset: [Maharshi Pandya, Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset).
-William's CPSC 322 PA4 KNN interface and PA6 evaluation code were reused. OpenAI ChatGPT/Codex assisted with designing and writing classifier implementations, tests, experiments and documentation. Review and understand the code before submitting.
-
-## Required course Docker check
-With Docker Desktop running, verify using the required image:
 ```sh
 docker run --rm -v "$PWD:/project" -w /project continuumio/anaconda3:2024.06-1 python -m pytest -q
 ```
-The local Python tests passed; the Docker daemon was unavailable during development, so container verification is still needed.
+
+## How the project is organized
+
+**Report and proposal**
+- `technical_report.ipynb`: the final report (intro, EDA, classification results, conclusion, acknowledgments)
+- `proposal.ipynb`: our original project proposal
+- `classifier_report.ipynb`: an earlier draft of the classifier results, kept for reference
+
+**Code**
+- `mysklearn/myclassifiers.py`: `MyKNeighborsClassifier`, `MyDecisionTreeClassifier` and `MyRandomForestClassifier`
+- `mysklearn/myevaluation.py`: stratified holdout split, bootstrapping, accuracy, precision/recall/F1 and confusion matrices
+- `mysklearn/myutils.py`: entropy, majority vote and Euclidean distance helpers
+- `sample_spotify.py`: cleans the five-genre data (drops rows with missing values and duplicate recordings) and samples 500 songs per genre
+- `prepare_data.py`: loads the sampled CSV into the eight features and genre labels
+- `train_classifiers.py`: runs every classifier on five seeded splits. Each split uses 2/3 for training and 1/3 for testing, and the test set is stratified.
+- `run_experiments.py`: our first experiment script, run on the full dataset. It wrote the results in `results/`.
+
+**Tests**
+- `test_myclassifiers.py`, `test_myevaluation.py`: unit tests for the classifiers and the evaluation functions
+- `tdd-red.txt`, `tdd-green.txt`: test output from before and after we wrote the random forest. They show the tests failed first and then passed. The commit history shows the same order.
+
+**Data and results**
+- `input_data/spotify.csv`: the original Spotify Tracks dataset
+- `spotify-five-genres.csv`: the original data filtered down to our five genres
+- `spotify-500-per-genre.csv`: the cleaned, balanced sample used in the report
+- `classifier_results.json`: accuracies and confusion matrices for every run and setting in the report
+- `results/`: output from the earlier `run_experiments.py` run
+
+## Random forest
+
+`MyRandomForestClassifier` takes the parameters `N`, `M` and `F`. `fit()` builds `N` trees on bootstrap samples of the training set. At each node a tree picks the best split by entropy, but it only looks at `F` randomly chosen attributes. Each tree is scored on its out-of-bag rows, and the `M` most accurate trees are kept. `predict()` takes a simple majority vote across those `M` trees. We got our best results with N = 100, M = 30, F = 2.
+
+## Acknowledgments
+
+The data comes from Maharshi Pandya's [Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset). We reused William's KNN and evaluation code from PA4 and PA6. As the course requires, we're disclosing that we used AI tools on this project. OpenAI ChatGPT/Codex helped with the classifier code, tests, experiments and report drafts. Anthropic's Claude helped clean up this README and rerun the final notebook.
