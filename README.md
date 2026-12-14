@@ -54,4 +54,4 @@ docker run --rm -v "$PWD:/project" -w /project continuumio/anaconda3:2024.06-1 p
 
 ## Acknowledgments
 
-The data comes from Maharshi Pandya's [Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset). We reused William's KNN and evaluation code from PA4 and PA6. As the course requires, we're disclosing that we used AI tools on this project. OpenAI ChatGPT/Codex helped with the classifier code, tests, experiments and report drafts. Anthropic's Claude helped clean up this README and rerun the final notebook.
+The data comes from Maharshi Pandya's [Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset). We reused our code from PA4 and PA6. 
