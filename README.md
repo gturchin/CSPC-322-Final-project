@@ -37,7 +37,6 @@ docker run --rm -v "$PWD:/project" -w /project continuumio/anaconda3:2024.06-1 p
 - `sample_spotify.py`: cleans the five-genre data (drops rows with missing values and duplicate recordings) and samples 500 songs per genre
 - `prepare_data.py`: loads the sampled CSV into the eight features and genre labels
 - `train_classifiers.py`: runs every classifier on five seeded splits. Each split uses 2/3 for training and 1/3 for testing, and the test set is stratified.
-- `run_experiments.py`: our first experiment script, run on the full dataset. It wrote the results in `results/`.
 
 **Tests**
 - `test_myclassifiers.py`, `test_myevaluation.py`: unit tests for the classifiers and the evaluation functions
@@ -48,7 +47,6 @@ docker run --rm -v "$PWD:/project" -w /project continuumio/anaconda3:2024.06-1 p
 - `spotify-five-genres.csv`: the original data filtered down to our five genres
 - `spotify-500-per-genre.csv`: the cleaned, balanced sample used in the report
 - `classifier_results.json`: accuracies and confusion matrices for every run and setting in the report
-- `results/`: output from the earlier `run_experiments.py` run
 
 ## Random forest
 
